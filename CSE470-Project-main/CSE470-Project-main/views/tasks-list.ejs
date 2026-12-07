@@ -1,0 +1,80 @@
+<%- include('header', { currentPath: '/tasks' }) %>
+<div class="page">
+  <div class="top">
+    <div>
+      <h1><i class="fas fa-tasks" aria-hidden="true"></i> Task Manager</h1>
+      <div class="page-desc">Organize your work and track your progress.</div>
+    </div>
+    <a href="/tasks/new" class="btn primary" id="newTaskBtn"><i class="fas fa-plus" aria-hidden="true"></i> New Task</a>
+  </div>
+
+  <form method="GET" action="/tasks/view" class="filter-bar">
+    <div class="filter-icon"><i class="fas fa-filter" aria-hidden="true"></i></div>
+    <select name="status" class="filter-select" onchange="this.form.submit()">
+      <option value="">All Status</option>
+      <option value="pending" <%= filters.status === 'pending' ? 'selected' : '' %>>Pending</option>
+      <option value="done" <%= filters.status === 'done' ? 'selected' : '' %>>Done</option>
+    </select>
+    <select name="priority" class="filter-select" onchange="this.form.submit()">
+      <option value="">All Priorities</option>
+      <option value="low" <%= filters.priority === 'low' ? 'selected' : '' %>>Low</option>
+      <option value="medium" <%= filters.priority === 'medium' ? 'selected' : '' %>>Medium</option>
+      <option value="high" <%= filters.priority === 'high' ? 'selected' : '' %>>High</option>
+    </select>
+    <select name="category_id" class="filter-select" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      <% categories.forEach(function(cat){ %>
+      <option value="<%= cat.id %>" <%= String(filters.category_id) === String(cat.id) ? 'selected' : '' %>><%= cat.name %></option>
+      <% }) %>
+    </select>
+    <% if(filters.status || filters.priority || filters.category_id) { %>
+    <a href="/tasks/view" class="btn secondary btn-sm">Clear filters</a>
+    <% } %>
+  </form>
+
+  <% if(tasks && tasks.length > 0) { %>
+    <div class="list">
+      <% tasks.forEach(task => { %>
+        <div class="item <%= task.status === 'done' ? 'item-done' : '' %>">
+          <div class="item-body" style="display:flex;align-items:flex-start;gap:15px;">
+            <div class="t-checkbox" style="margin-top:2px;">
+              <% if(task.status !== 'done') { %>
+                <form action="/tasks/done/<%= task.id %>" method="POST">
+                  <button type="submit" class="btn secondary btn-sm" style="border-radius:50%;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;"><i class="fas fa-check" aria-hidden="true"></i></button>
+                </form>
+              <% } else { %>
+                <button type="button" class="btn primary btn-sm" disabled style="border-radius:50%;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;opacity:1;"><i class="fas fa-check" aria-hidden="true"></i></button>
+              <% } %>
+            </div>
+            <div>
+              <div class="item-title" style="<%= task.status === 'done' ? 'text-decoration:line-through;color:#adb5bd;' : '' %>"><%= task.title %></div>
+              <div class="meta">
+                <span class="badge-status <%= task.status %>"><%= task.status === 'done' ? 'Completed' : 'Pending' %></span>
+                <% if(task.category_name) { %>
+                  <span class="badge-cat"><i class="fas fa-tag" aria-hidden="true"></i> <%= task.category_name %></span>
+                <% } %>
+                <span class="badge-priority <%= task.priority %>"><i class="fas fa-flag" aria-hidden="true"></i> <%= task.priority %></span>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <a href="/tasks/edit/<%= task.id %>" class="btn secondary btn-sm"><i class="fas fa-edit" aria-hidden="true"></i> Edit</a>
+            <form action="/tasks/delete/<%= task.id %>" method="POST" onsubmit="return confirm('Delete this task?');" style="display:inline">
+              <button type="submit" class="btn danger btn-sm"><i class="fas fa-trash-alt" aria-hidden="true"></i> Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">
+        <i class="fas fa-tasks" aria-hidden="true"></i>
+      </div>
+      <h3>No tasks found</h3>
+      <p>You're all caught up! Enjoy your free time or create a new task.</p>
+      <a href="/tasks/new" class="btn primary"><i class="fas fa-plus" aria-hidden="true"></i> Create First Task</a>
+    </div>
+  <% } %>
+</div>
+<%- include('footer') %>
